@@ -13,8 +13,8 @@ function pageShell(title, desc){app.innerHTML=`<section class="panel"><p class="
 function showStatus(msg,bad=false){const s=document.getElementById("status");if(s){s.textContent=msg;s.className="status"+(bad?" error":"");s.classList.remove("hidden")}}
 
 async function getConfig(){return api("/api/config")}
-async function startUpload(file, kind, framed=false, onProgress=null){
-  const init=await api("/api/uploads/init",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:file.name||`${kind}-${Date.now()}`,mimeType:file.type||"application/octet-stream",size:file.size,kind,framed})});
+async function startUpload(file, kind, framed=false, onProgress=null, adminUpload=false){
+  const init=await api("/api/uploads/init",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:file.name||`${kind}-${Date.now()}`,mimeType:file.type||"application/octet-stream",size:file.size,kind,framed,adminUpload})});
   const chunkSize=8*1024*1024;let offset=0;
   while(offset<file.size){const end=Math.min(offset+chunkSize,file.size), chunk=file.slice(offset,end);
     const r=await fetch(API+"/api/uploads/"+init.uploadId+"/chunk",{method:"PUT",headers:{"Content-Type":"application/octet-stream","Content-Range":`bytes ${offset}-${end-1}/${file.size}`,...(adminToken?{Authorization:"Bearer "+adminToken}:{})},body:chunk});
@@ -360,9 +360,11 @@ async function adminPage(){
   if(!adminToken){box.innerHTML=`<h2>Admin login</h2><label>Admin password</label><input id="pw" type="password" placeholder="Admin password"><button id="login">Sign in</button>`;box.querySelector("#login").onclick=async()=>{try{const x=await api("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:box.querySelector("#pw").value})});adminToken=x.token;sessionStorage.setItem("eventAdminToken",adminToken);adminPage()}catch(e){showStatus(e.message,true)}};return}
   box.innerHTML=`<h2>Event settings</h2><p class="muted">The event upload window is configured securely on the server using EVENT_START and EVENT_END.</p>
     <label>Custom PNG photo frame</label><input id="frameFile" type="file" accept="image/png"><button id="uploadFrame">Upload PNG frame</button>
+    <h2>Admin photo upload</h2><p class="muted">Upload a photo from your computer directly to the Live Show gallery. It will be visible on the slideshow by default.</p><label>Choose photo</label><input id="adminPhotoFile" type="file" accept="image/*"><button id="uploadAdminPhoto">Upload photo to Live Show</button>
     <div class="actions"><a href="?page=live" target="_blank">Open live slideshow</a><button id="refresh" class="secondary">Refresh comments</button><button id="logout" class="secondary">Log out</button></div><h2>Live Show Photo Gallery</h2><p class="muted">Choose which uploaded photos and videos appear on the projector. Featured media is prioritized.</p><div class="actions"><button id="refreshMedia" class="secondary">Refresh gallery</button></div><div id="mediaGallery" class="gallery-grid"></div><h2>Comments moderation</h2><div id="moderation"></div>`;
   box.querySelector("#logout").onclick=()=>{adminToken="";sessionStorage.removeItem("eventAdminToken");adminPage()};
   box.querySelector("#uploadFrame").onclick=async()=>{const f=box.querySelector("#frameFile").files[0];if(!f)return showStatus("Choose a PNG file.",true);if(f.type!=="image/png")return showStatus("Only PNG frames are accepted.",true);try{await startUpload(f,"frame");await api("/api/admin/frame",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({filename:f.name})});showStatus("Frame uploaded and activated.")}catch(e){showStatus(e.message,true)}};
+  box.querySelector("#uploadAdminPhoto").onclick=async()=>{const f=box.querySelector("#adminPhotoFile").files[0];if(!f)return showStatus("Choose a photo to upload.",true);if(!f.type.startsWith("image/"))return showStatus("Choose an image file.",true);if(f.size>25*1024*1024)return showStatus("Photo must be 25 MB or smaller.",true);const button=box.querySelector("#uploadAdminPhoto");button.disabled=true;try{await startUpload(f,"photo",false,null,true);showStatus("Photo uploaded and added to Live Show.");box.querySelector("#adminPhotoFile").value="";await loadMediaGallery()}catch(e){showStatus(e.message,true)}finally{button.disabled=false}};
   async function loadComments(){try{const data=await api("/api/admin/comments");const list=box.querySelector("#moderation");list.innerHTML="";data.comments.forEach(c=>{const d=el("div",{class:"tile"});d.style.padding="12px";d.innerHTML=`<strong></strong><p></p><div class="actions"><button class="danger">Delete</button></div>`;d.querySelector("strong").textContent=c.name||"Guest";d.querySelector("p").textContent=c.message;d.querySelector("button").onclick=async()=>{await api("/api/admin/comments/"+c.id,{method:"DELETE"});loadComments()};list.append(d)})}catch(e){showStatus(e.message,true)}}
   async function loadMediaGallery(){
     const gallery=box.querySelector("#mediaGallery");gallery.innerHTML="<p class=\"muted\">Loading uploads…</p>";
@@ -453,13 +455,42 @@ document.getElementById("full").onclick = async () => {
   try {
     if (!document.fullscreenElement) {
       await liveShow.requestFullscreen();
+      // Force the stage to use the entire presentation viewport.
+      liveShow.style.width = "100vw";
+      liveShow.style.height = "100vh";
+      liveShow.style.minHeight = "0";
+      liveShow.style.margin = "0";
+      liveShow.style.borderRadius = "0";
     } else {
       await document.exitFullscreen();
+      liveShow.style.width = "";
+      liveShow.style.height = "";
+      liveShow.style.minHeight = "";
+      liveShow.style.margin = "";
+      liveShow.style.borderRadius = "";
     }
   } catch (error) {
     console.error("Fullscreen error:", error);
   }
 };
+
+document.addEventListener("fullscreenchange", () => {
+  const liveShow = document.querySelector(".live-show");
+  if (!liveShow) return;
+  if (document.fullscreenElement === liveShow) {
+    liveShow.style.width = "100vw";
+    liveShow.style.height = "100vh";
+    liveShow.style.minHeight = "0";
+    liveShow.style.margin = "0";
+    liveShow.style.borderRadius = "0";
+  } else {
+    liveShow.style.width = "";
+    liveShow.style.height = "";
+    liveShow.style.minHeight = "";
+    liveShow.style.margin = "";
+    liveShow.style.borderRadius = "";
+  }
+});
 
   let paused=false;
   let slideIndex=0;

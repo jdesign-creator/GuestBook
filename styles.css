@@ -139,3 +139,125 @@ footer{text-align: center;padding: 20px;font-size: 18px;}
 .gallery-grid .tile strong{display:block;overflow-wrap:anywhere;margin:5px 0}
 .gallery-grid .actions{display:flex;flex-wrap:wrap;gap:8px}
 .gallery-grid .actions button{flex:1;min-width:110px}
+
+
+/* Live Show: viewport-sized stage and reliable left-to-right comment ticker */
+.live-show {
+  position: relative;
+  width: 100%;
+  height: 70vh;
+  min-height: 400px;
+  background: #000;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.live-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+}
+
+.live-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  background: #000;
+}
+
+.comment-ticker {
+  position: absolute;
+  z-index: 10;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  overflow: hidden;
+  padding: 10px 0;
+  background: linear-gradient(to top, rgba(0,0,0,.88), rgba(0,0,0,.45), transparent);
+  pointer-events: none;
+}
+
+.comment-track {
+  display: flex;
+  width: max-content;
+  white-space: nowrap;
+  will-change: transform;
+  animation: commentsMoveRight 35s linear infinite;
+}
+
+.comment-ticker-text {
+  display: block;
+  flex-shrink: 0;
+  padding-right: 50px;
+  color: #fff;
+  font-size: clamp(16px, 2vw, 28px);
+  font-weight: 500;
+  text-shadow: 0 2px 5px #000;
+}
+
+@keyframes commentsMoveRight {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+.live-show:fullscreen,
+.live-show:-webkit-full-screen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #000;
+  overflow: hidden;
+}
+
+.live-show:fullscreen .live-stage,
+.live-show:-webkit-full-screen .live-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.live-show:fullscreen .live-media,
+.live-show:-webkit-full-screen .live-media {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.live-show:fullscreen .fullscreen-button,
+.live-show:-webkit-full-screen .fullscreen-button {
+  display: none;
+}
+
+.fullscreen-button {
+  position: absolute;
+  z-index: 20;
+  top: 15px;
+  right: 15px;
+  padding: 10px 18px;
+  background: rgba(0,0,0,.65);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.5);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+@media (max-width: 768px) {
+  .live-show { height: 65vh; min-height: 300px; }
+  .comment-ticker { padding: 8px 0; }
+  .comment-ticker-text { font-size: 16px; }
+}
