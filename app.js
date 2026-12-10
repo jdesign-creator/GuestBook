@@ -367,21 +367,23 @@ async function adminPage(){
   async function loadMediaGallery(){
     const gallery=box.querySelector("#mediaGallery");gallery.innerHTML="<p class=\"muted\">Loading uploads…</p>";
     try{
-      const data=await api("/api/admin/media");gallery.innerHTML="";
-      if(!data.media.length){gallery.innerHTML="<p class=\"muted\">No guest uploads yet.</p>";return}
+      const data=await api("/api/admin/gallery");gallery.innerHTML="";
+      if(!data.media?.length){gallery.innerHTML="<p class=\"muted\">No guest uploads yet.</p>";return}
       for(const item of data.media){
         const card=el("div",{class:"tile"});card.style.padding="12px";
         const title=el("strong",{text:item.name||item.kind});
-        const meta=el("p",{class:"muted",text:(item.kind||"media")+(item.featured?" · Featured":"")});
+        const meta=el("p",{class:"muted",text:(item.kind||"media")+(item.featured?" · Featured":"")+(item.visible===false?" · Hidden from Live Show":" · Visible on Live Show")});
         const preview=el("div",{class:"media-admin-preview"});
         if((item.mimeType||"").startsWith("image/")){
           const img=el("img",{alt:"Uploaded guest photo"});preview.append(img);
           try{const response=await api("/api/media/"+item.id);const url=URL.createObjectURL(await response.blob());img.src=url;img.onload=()=>URL.revokeObjectURL(url)}catch{}
-        }else{preview.textContent="VIDEO"}
+        }else{
+          preview.textContent="VIDEO";
+        }
         const actions=el("div",{class:"actions"});
-        const toggle=el("button",{class:item.showLive?"secondary":"" ,text:item.showLive?"Hide from Live Show":"Show on Live Show"});
+        const toggle=el("button",{class:item.visible===false?"":"secondary",text:item.visible===false?"Show on Live Show":"Hide from Live Show"});
         const feature=el("button",{class:"secondary",text:item.featured?"Unfeature":"Feature"});
-        toggle.onclick=async()=>{try{await api("/api/admin/media/"+item.id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({showLive:!item.showLive})});showStatus(item.showLive?"Hidden from Live Show.":"Added to Live Show.");loadMediaGallery()}catch(e){showStatus(e.message,true)}};
+        toggle.onclick=async()=>{try{await api("/api/admin/media/"+item.id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({visible:item.visible===false})});showStatus(item.visible===false?"Added to Live Show.":"Hidden from Live Show.");loadMediaGallery()}catch(e){showStatus(e.message,true)}};
         feature.onclick=async()=>{try{await api("/api/admin/media/"+item.id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({featured:!item.featured})});showStatus(item.featured?"Feature removed.":"Media featured.");loadMediaGallery()}catch(e){showStatus(e.message,true)}};
         actions.append(toggle,feature);card.append(preview,title,meta,actions);gallery.append(card);
       }
