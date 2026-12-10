@@ -31,7 +31,7 @@ label{font-size:13px;color:var(--muted);display:block}
 .tile p{padding:0 10px;color:var(--muted);font-size:13px}
 
 #liveStage{background:#05080e;min-height:65vh;border-radius:16px;display:grid;place-items:center;position:relative;overflow:hidden}
-#liveMedia{max-width:100%;max-height:70vh;object-fit:contain}
+#liveMedia{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;object-position:center center}
 #comments{position:absolute;bottom:0;left:0;right:0;padding:14px;background:linear-gradient(transparent,#000c);display:flex;flex-direction:column;gap:5px;max-height:40%;overflow:auto}
 .comment{align-self:flex-start;background:#0009;padding:7px 12px;border-radius:12px;text-shadow:0 1px 2px #000}
 
