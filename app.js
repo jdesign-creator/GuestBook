@@ -360,11 +360,34 @@ async function adminPage(){
   if(!adminToken){box.innerHTML=`<h2>Admin login</h2><label>Admin password</label><input id="pw" type="password" placeholder="Admin password"><button id="login">Sign in</button>`;box.querySelector("#login").onclick=async()=>{try{const x=await api("/api/admin/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:box.querySelector("#pw").value})});adminToken=x.token;sessionStorage.setItem("eventAdminToken",adminToken);adminPage()}catch(e){showStatus(e.message,true)}};return}
   box.innerHTML=`<h2>Event settings</h2><p class="muted">The event upload window is configured securely on the server using EVENT_START and EVENT_END.</p>
     <label>Custom PNG photo frame</label><input id="frameFile" type="file" accept="image/png"><button id="uploadFrame">Upload PNG frame</button>
-    <div class="actions"><a href="?page=live" target="_blank">Open live slideshow</a><button id="refresh" class="secondary">Refresh comments</button><button id="logout" class="secondary">Log out</button></div><h2>Comments moderation</h2><div id="moderation"></div>`;
+    <div class="actions"><a href="?page=live" target="_blank">Open live slideshow</a><button id="refresh" class="secondary">Refresh comments</button><button id="logout" class="secondary">Log out</button></div><h2>Live Show Photo Gallery</h2><p class="muted">Choose which uploaded photos and videos appear on the projector. Featured media is prioritized.</p><div class="actions"><button id="refreshMedia" class="secondary">Refresh gallery</button></div><div id="mediaGallery" class="gallery-grid"></div><h2>Comments moderation</h2><div id="moderation"></div>`;
   box.querySelector("#logout").onclick=()=>{adminToken="";sessionStorage.removeItem("eventAdminToken");adminPage()};
   box.querySelector("#uploadFrame").onclick=async()=>{const f=box.querySelector("#frameFile").files[0];if(!f)return showStatus("Choose a PNG file.",true);if(f.type!=="image/png")return showStatus("Only PNG frames are accepted.",true);try{await startUpload(f,"frame");await api("/api/admin/frame",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({filename:f.name})});showStatus("Frame uploaded and activated.")}catch(e){showStatus(e.message,true)}};
   async function loadComments(){try{const data=await api("/api/admin/comments");const list=box.querySelector("#moderation");list.innerHTML="";data.comments.forEach(c=>{const d=el("div",{class:"tile"});d.style.padding="12px";d.innerHTML=`<strong></strong><p></p><div class="actions"><button class="danger">Delete</button></div>`;d.querySelector("strong").textContent=c.name||"Guest";d.querySelector("p").textContent=c.message;d.querySelector("button").onclick=async()=>{await api("/api/admin/comments/"+c.id,{method:"DELETE"});loadComments()};list.append(d)})}catch(e){showStatus(e.message,true)}}
-  box.querySelector("#refresh").onclick=loadComments;loadComments();
+  async function loadMediaGallery(){
+    const gallery=box.querySelector("#mediaGallery");gallery.innerHTML="<p class=\"muted\">Loading uploads…</p>";
+    try{
+      const data=await api("/api/admin/media");gallery.innerHTML="";
+      if(!data.media.length){gallery.innerHTML="<p class=\"muted\">No guest uploads yet.</p>";return}
+      for(const item of data.media){
+        const card=el("div",{class:"tile"});card.style.padding="12px";
+        const title=el("strong",{text:item.name||item.kind});
+        const meta=el("p",{class:"muted",text:(item.kind||"media")+(item.featured?" · Featured":"")});
+        const preview=el("div",{class:"media-admin-preview"});
+        if((item.mimeType||"").startsWith("image/")){
+          const img=el("img",{alt:"Uploaded guest photo"});preview.append(img);
+          try{const response=await api("/api/media/"+item.id);const url=URL.createObjectURL(await response.blob());img.src=url;img.onload=()=>URL.revokeObjectURL(url)}catch{}
+        }else{preview.textContent="VIDEO"}
+        const actions=el("div",{class:"actions"});
+        const toggle=el("button",{class:item.showLive?"secondary":"" ,text:item.showLive?"Hide from Live Show":"Show on Live Show"});
+        const feature=el("button",{class:"secondary",text:item.featured?"Unfeature":"Feature"});
+        toggle.onclick=async()=>{try{await api("/api/admin/media/"+item.id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({showLive:!item.showLive})});showStatus(item.showLive?"Hidden from Live Show.":"Added to Live Show.");loadMediaGallery()}catch(e){showStatus(e.message,true)}};
+        feature.onclick=async()=>{try{await api("/api/admin/media/"+item.id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({featured:!item.featured})});showStatus(item.featured?"Feature removed.":"Media featured.");loadMediaGallery()}catch(e){showStatus(e.message,true)}};
+        actions.append(toggle,feature);card.append(preview,title,meta,actions);gallery.append(card);
+      }
+    }catch(e){gallery.innerHTML="";showStatus(e.message,true)}
+  }
+  box.querySelector("#refresh").onclick=loadComments;box.querySelector("#refreshMedia").onclick=loadMediaGallery;loadComments();loadMediaGallery();
 }
 
 
