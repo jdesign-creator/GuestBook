@@ -141,7 +141,7 @@ footer{text-align: center;padding: 20px;font-size: 18px;}
 .gallery-grid .actions button{flex:1;min-width:110px}
 
 
-/* Live Show: viewport-sized stage and reliable left-to-right comment ticker */
+/* Live Show: viewport-sized stage and smooth right-to-left comment ticker */
 .live-show {
   position: relative;
   width: 100%;
@@ -189,7 +189,7 @@ footer{text-align: center;padding: 20px;font-size: 18px;}
   width: max-content;
   white-space: nowrap;
   will-change: transform;
-  animation: commentsMoveRight 35s linear infinite;
+  animation: commentsMoveLeft 35s linear infinite;
 }
 
 .comment-ticker-text {
@@ -202,9 +202,9 @@ footer{text-align: center;padding: 20px;font-size: 18px;}
   text-shadow: 0 2px 5px #000;
 }
 
-@keyframes commentsMoveRight {
-  from { transform: translateX(-50%); }
-  to { transform: translateX(0); }
+@keyframes commentsMoveLeft {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
 
 .live-show:fullscreen,
@@ -260,4 +260,169 @@ footer{text-align: center;padding: 20px;font-size: 18px;}
   .live-show { height: 65vh; min-height: 300px; }
   .comment-ticker { padding: 8px 0; }
   .comment-ticker-text { font-size: 16px; }
+}
+
+
+/* Guest camera capture layout: compact top controls + camera occupying remaining 90% */
+@media (max-width: 800px) {
+  body.camera-active {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    left: 0;
+    right: 0;
+  }
+  #captureMode.camera-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #101c31;
+    border-radius: 0;
+    box-sizing: border-box;
+  }
+  #captureMode.camera-fullscreen .capture-heading {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 10vh;
+    min-height: 66px;
+    box-sizing: border-box;
+    padding: max(5px, env(safe-area-inset-top)) 14px 4px;
+    margin: 0;
+    gap: 8px;
+    z-index: 5;
+    background: #101c31;
+  }
+  #captureMode.camera-fullscreen .capture-heading .gold.small {
+    margin: 0 0 2px;
+    font-size: 10px;
+    line-height: 1.1;
+  }
+  #captureMode.camera-fullscreen .capture-heading h2 {
+    font-size: clamp(17px, 4.5vw, 24px);
+    line-height: 1.1;
+  }
+  #captureMode.camera-fullscreen #backHome {
+    padding: 7px 12px;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  #captureMode.camera-fullscreen #framePicker {
+    position: absolute;
+    top: 10vh;
+    left: 0;
+    right: 0;
+    height: 0;
+    min-height: 0;
+    margin: 0;
+    max-width: none;
+    gap: 8px;
+    z-index: 6;
+  }
+  #captureMode.camera-fullscreen #framePicker:not(.hidden) {
+    height: 0;
+  }
+  #captureMode.camera-fullscreen #framePicker .icon-button {
+    position: absolute;
+    top: -1px;
+    width: 34px;
+    height: 34px;
+    font-size: 22px;
+    border-radius: 9px;
+    padding: 0;
+  }
+  #captureMode.camera-fullscreen #framePrev { left: 12px; }
+  #captureMode.camera-fullscreen #frameNext { right: 12px; }
+  #captureMode.camera-fullscreen .frame-choice {
+    position: absolute;
+    left: 48px;
+    right: 48px;
+    top: -1px;
+    min-width: 0;
+    height: 34px;
+    justify-content: center;
+    gap: 0;
+    overflow: hidden;
+  }
+  #captureMode.camera-fullscreen .frame-choice span {
+    font-size: 13px;
+    line-height: 16px;
+  }
+  #captureMode.camera-fullscreen .frame-choice small {
+    font-size: 9px;
+    line-height: 11px;
+  }
+  #captureMode.camera-fullscreen #cameraStage {
+    position: fixed;
+    top: 10vh;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100vw;
+    height: 90vh;
+    max-height: none;
+    aspect-ratio: auto;
+    margin: 0;
+    border-radius: 0;
+    overflow: hidden;
+    background: #05080e;
+    display: block;
+    z-index: 1;
+  }
+  #captureMode.camera-fullscreen #guestCamera {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 0;
+  }
+  #captureMode.camera-fullscreen #cameraFrame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+  }
+  #captureMode.camera-fullscreen #cameraActions {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(24px, 9vw, 52px);
+    margin: 0;
+    min-height: 0;
+    padding: 0 16px;
+    pointer-events: none;
+  }
+  #captureMode.camera-fullscreen #cameraActions > button {
+    pointer-events: auto;
+    width: clamp(64px, 18vw, 84px);
+    height: clamp(64px, 18vw, 84px);
+    flex: 0 0 clamp(64px, 18vw, 84px);
+    border-radius: 16px;
+    background: #21334b;
+    box-shadow: 0 2px 10px #0008;
+  }
+  #captureMode.camera-fullscreen #cameraActions .camera-control-button svg {
+    width: 58%;
+    height: 58%;
+  }
+  #captureMode.camera-fullscreen #cameraActions .record-button {
+    border-radius: 50%;
+    border: 3px solid #fff;
+  }
+  #captureMode.camera-fullscreen #captureHint {
+    display: none;
+  }
 }
