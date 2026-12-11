@@ -242,6 +242,12 @@ footer{text-align: center;padding: 20px;font-size: 18px;}
   display: none;
 }
 
+/* Keep slideshow speed selectors out of the projected fullscreen view. */
+.live-show:fullscreen .slide-speed-controls,
+.live-show:-webkit-full-screen .slide-speed-controls {
+  display: none;
+}
+
 .fullscreen-button {
   position: absolute;
   z-index: 20;
