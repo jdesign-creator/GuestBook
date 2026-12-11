@@ -434,6 +434,12 @@ app.innerHTML=`
   <section class="live-show">
     <div id="liveStage" class="live-stage"></div>
 
+    <div class="slide-speed-controls" aria-label="Photo switching speed">
+      <span>Photo speed</span>
+      <button id="speed3" class="speed-button secondary" type="button">3 sec</button>
+      <button id="speed5" class="speed-button active" type="button">5 sec</button>
+    </div>
+
     <div class="comment-ticker">
       <div id="commentTrack" class="comment-track"></div>
     </div>
@@ -493,6 +499,7 @@ document.addEventListener("fullscreenchange", () => {
 });
 
   let paused=false;
+  let slideDuration=5000;
   let slideIndex=0;
   let currentObjectUrl=null;
   let advancing=false;
@@ -545,6 +552,28 @@ document.addEventListener("fullscreenchange", () => {
       console.error("Live slideshow refresh failed:",e);
     }
   }
+
+  function schedulePhotoAdvance(){
+    if(waitingTimer){clearTimeout(waitingTimer);waitingTimer=null;}
+    waitingTimer=setTimeout(()=>{
+      advancing=false;
+      showNextMedia();
+    },slideDuration);
+  }
+
+  function setPhotoSpeed(seconds){
+    slideDuration=seconds*1000;
+    document.getElementById("speed3").classList.toggle("active",seconds===3);
+    document.getElementById("speed5").classList.toggle("active",seconds===5);
+    // Restart the current photo's display duration using the newly selected speed.
+    const currentPhoto=stage.querySelector("img.live-media");
+    if(currentPhoto && currentPhoto.complete && currentPhoto.naturalWidth){
+      schedulePhotoAdvance();
+    }
+  }
+
+  document.getElementById("speed3").onclick=()=>setPhotoSpeed(3);
+  document.getElementById("speed5").onclick=()=>setPhotoSpeed(5);
 
   async function showNextMedia(){
     if(advancing)return;
@@ -617,10 +646,7 @@ document.addEventListener("fullscreenchange", () => {
 
       }else{
         mediaElement.onload=()=>{
-          waitingTimer=setTimeout(()=>{
-            advancing=false;
-            showNextMedia();
-          },10000);
+          schedulePhotoAdvance();
         };
 
         mediaElement.onerror=()=>{
