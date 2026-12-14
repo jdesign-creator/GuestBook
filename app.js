@@ -32,10 +32,10 @@ async function guestPage(){
   p.innerHTML=`
     <div id="guestHome" class="guest-home">
       <h2>Capture a memory</h2>
-      <p class="muted">Choose how you would like to share your moment.</p>
+      <p class="muted">Choose how you would like to share your moment. <br> 点击以下按钮选择你想分享画面的方式。</p>
       <div class="mode-choices">
-        <button id="choosePhoto" class="mode-button"><span class="mode-icon">◎</span><strong>Take Photo</strong><small>Capture a framed photo</small></button>
-        <button id="chooseVideo" class="mode-button"><span class="mode-icon">▣</span><strong>Take Video</strong><small>Record a short video</small></button>
+        <button id="choosePhoto" class="mode-button"><span class="mode-icon">◎</span><strong>Take Photo 拍照片</strong><small>Capture a framed photo</small></button>
+        <button id="chooseVideo" class="mode-button"><span class="mode-icon">▣</span><strong>Take Video 录视频</strong><small>Record a short video</small></button>
       </div>
     </div>
 
