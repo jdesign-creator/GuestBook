@@ -85,14 +85,14 @@ async function guestPage(){
 
       <div id="photoReview" class="review-area hidden">
         <img id="photoResult" class="capture-result" alt="Your captured photo">
-        <div class="review-actions"><button id="retakePhoto" class="secondary">Retake</button><button id="uploadPhoto">Upload Photo</button></div>
+        <div class="review-actions"><button id="retakePhoto" class="secondary">Retake 重拍</button><button id="uploadPhoto">Upload Photo 上传照片</button></div>
       </div>
 
       <div id="videoReview" class="review-area hidden">
         <video id="videoResult" class="capture-result" playsinline autoplay muted loop></video>
         <p id="videoDetails" class="muted small"></p>
         <div id="videoProgressWrap" class="upload-progress hidden"><div class="progress"><i id="videoProgressBar"></i></div><p id="videoProgressText" class="small">Preparing upload…</p></div>
-        <div class="review-actions"><button id="retakeVideo" class="secondary">Retake</button><button id="uploadVideo">Upload Video</button></div>
+        <div class="review-actions"><button id="retakeVideo" class="secondary">Retake 重拍</button><button id="uploadVideo">Upload Video 上传视频</button></div>
       </div>
       <p id="captureHint" class="muted small capture-hint"></p>
     </div>`;
